@@ -1,2 +1,2 @@
-# DECTOR---APPOINMENT---SYSTEM
-Web app to book and manage doctor appoinment
+# DOCTOR---APPOINTMENT---SYSTEM
+Web app to book and manage doctor appointments
