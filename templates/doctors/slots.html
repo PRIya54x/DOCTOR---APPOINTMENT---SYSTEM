@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage availability | Carewell{% endblock %}
+
+{% block content %}
+<section class="management-section">
+    <div class="container site-container management-layout">
+        <div class="management-title"><p class="eyebrow">CLINICIAN WORKSPACE</p><h1>Appointment availability</h1><p>Add future times when patients can request an appointment. Overlapping times are not allowed.</p><a class="text-link" href="{% url 'doctors:profile' %}">&larr; Back to your profile</a></div>
+        <div>
+            <form class="management-form" method="post">
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+                {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}</div>{% endfor %}
+                <button class="button" type="submit">Add availability <span aria-hidden="true">&rarr;</span></button>
+            </form>
+            <div class="slot-list"><h2>Upcoming times</h2>
+                {% for slot in slots %}<div class="slot-row"><span>{{ slot.start_at|date:'D, M j, Y' }}</span><strong>{{ slot.start_at|date:'g:i A' }}–{{ slot.end_at|date:'g:i A' }}</strong></div>{% empty %}<p class="availability-empty">No upcoming times have been added.</p>{% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

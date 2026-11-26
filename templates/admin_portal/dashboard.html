@@ -1,0 +1,135 @@
+{% extends 'admin_portal/base.html' %}
+
+{% block title %}Admin dashboard | Carewell{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container site-container">
+        <div class="dashboard-heading">
+            <div>
+                <p class="eyebrow">ADMIN PANEL</p>
+                <h1>Appointments overview</h1>
+                <p>Manage clinician records and review appointments booked by patients.</p>
+            </div>
+            <a class="button" href="{% url 'admin_portal:add_doctor' %}">Add doctor <span aria-hidden="true">&rarr;</span></a>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-4">
+                <div class="card h-100"><div class="card-body">
+                    <p class="text-muted mb-1">All appointments</p>
+                    <h2 class="h3 mb-0">{{ total_appointments }}</h2>
+                </div></div>
+            </div>
+            <div class="col-sm-4">
+                <div class="card h-100"><div class="card-body">
+                    <p class="text-muted mb-1">Pending requests</p>
+                    <h2 class="h3 mb-0">{{ pending_appointments }}</h2>
+                </div></div>
+            </div>
+            <div class="col-sm-4">
+                <div class="card h-100"><div class="card-body">
+                    <p class="text-muted mb-1">Registered doctors</p>
+                    <h2 class="h3 mb-0">{{ total_doctors }}</h2>
+                </div></div>
+            </div>
+        </div>
+
+        <div class="mb-5" id="doctor-management">
+            <h2 class="h4 mb-3">Doctors and availability</h2>
+            {% if doctors %}
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead><tr><th>Doctor</th><th>Specialty</th><th>Directory status</th><th></th></tr></thead>
+                        <tbody>
+                            {% for doctor in doctors %}
+                                <tr>
+                                    <td>Dr. {{ doctor.user.get_full_name|default:doctor.user.username }}</td>
+                                    <td>{{ doctor.specialization.name }}</td>
+                                    <td>{% if doctor.is_approved and doctor.user.is_active %}Approved{% else %}Not listed{% endif %}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <a class="text-link" href="{% url 'admin_portal:doctor_availability' doctor.pk %}">Manage times <span aria-hidden="true">&rarr;</span></a>
+                                            <form method="post" action="{% url 'admin_portal:remove_doctor' doctor.pk %}" onsubmit="return confirm('Remove this doctor from the public directory?');">
+                                                {% csrf_token %}
+                                                <button class="btn btn-outline-danger btn-sm" type="submit">Remove</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No doctors have been added yet.</p>
+            {% endif %}
+        </div>
+
+        <form class="directory-search mb-4" method="get" style="max-width: 420px;">
+            <label class="search-specialty" style="flex:1;">
+                <span>Status</span>
+                <select name="status" class="form-select" onchange="this.form.submit()">
+                    <option value="">All statuses</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}"{% if status_filter == value %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        </form>
+
+        <p class="mb-3"><strong>{{ appointments|length }}</strong> appointment{{ appointments|length|pluralize }} shown{% if status_filter %} (filtered){% endif %}</p>
+
+        {% if appointments %}
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Specialty</th>
+                            <th>Appointment time</th>
+                            <th>Status</th>
+                            <th>Reason</th>
+                            <th>Booked at</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appointment in appointments %}
+                            <tr>
+                                <td>
+                                    <strong>{{ appointment.patient.get_full_name|default:appointment.patient.username }}</strong><br>
+                                    <small>{{ appointment.patient.email|default:appointment.patient.username }}</small>
+                                </td>
+                                <td>Dr. {{ appointment.slot.doctor.user.get_full_name|default:appointment.slot.doctor.user.username }}</td>
+                                <td>{{ appointment.slot.doctor.specialization.name }}</td>
+                                <td>{{ appointment.slot.start_at|date:'M j, Y' }}<br><small>{{ appointment.slot.start_at|date:'g:i A' }}</small></td>
+                                <td><span class="status-pill status-{{ appointment.status }}">{{ appointment.get_status_display }}</span></td>
+                                <td>{{ appointment.reason|default:'—'|truncatechars:80 }}</td>
+                                <td>{{ appointment.created_at|date:'M j, Y g:i A' }}</td>
+                                <td>
+                                    {% if appointment.status == 'pending' or appointment.status == 'accepted' %}
+                                        {% if appointment.slot.start_at > now %}
+                                            <form method="post" action="{% url 'admin_portal:cancel_appointment' appointment.pk %}">
+                                                {% csrf_token %}
+                                                <button class="btn btn-outline-danger btn-sm" type="submit">Cancel</button>
+                                            </form>
+                                        {% else %}—{% endif %}
+                                    {% else %}—{% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <span class="empty-mark" aria-hidden="true">+</span>
+                <h3>No appointments found.</h3>
+                <p>Appointments booked by patients will appear here.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

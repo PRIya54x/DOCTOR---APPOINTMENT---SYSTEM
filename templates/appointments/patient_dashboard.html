@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}My appointments | Carewell{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container site-container">
+        <div class="dashboard-heading"><div><p class="eyebrow">PATIENT SPACE</p><h1>Your appointments</h1><p>Keep track of upcoming and past appointments.</p></div><a class="button" href="{% url 'doctors:list' %}">Find a doctor <span aria-hidden="true">&rarr;</span></a></div>
+        {% if appointments %}
+            <div class="appointment-list">
+                {% for appointment in appointments %}
+                    <article class="appointment-row">
+                        <div class="appointment-date"><span>{{ appointment.slot.start_at|date:'M' }}</span><strong>{{ appointment.slot.start_at|date:'j' }}</strong><small>{{ appointment.slot.start_at|date:'D' }}</small></div>
+                        <div class="appointment-main"><p class="doctor-specialty">{{ appointment.slot.doctor.specialization.name }}</p><h2>Dr. {{ appointment.slot.doctor.user.get_full_name|default:appointment.slot.doctor.user.username }}</h2><p>{{ appointment.slot.start_at|date:'l, F j, Y' }} at {{ appointment.slot.start_at|date:'g:i A' }}</p></div>
+                        <div class="appointment-actions"><span class="status-pill status-{{ appointment.status }}">{{ appointment.get_status_display }}</span>{% if appointment.status == 'pending' or appointment.status == 'accepted' %}{% if appointment.slot.start_at > now %}<form method="post" action="{% url 'appointments:cancel' appointment.pk %}">{% csrf_token %}<button class="cancel-link" type="submit">Cancel appointment</button></form>{% endif %}{% endif %}</div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}<div class="empty-state"><span class="empty-mark" aria-hidden="true">+</span><h3>No appointments yet.</h3><p>Your booked appointments will appear here.</p><a class="text-link" href="{% url 'doctors:list' %}">Find your doctor <span aria-hidden="true">&rarr;</span></a></div>{% endif %}
+    </div>
+</section>
+{% endblock %}

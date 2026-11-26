@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign in | Carewell{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-panel">
+        <p class="eyebrow">WELCOME BACK</p>
+        <h1>Good to see you.</h1>
+        <p class="auth-intro">Sign in to continue to your Carewell account.</p>
+        {% if form.errors %}<p class="form-alert" role="alert">That username and password didn't match. Please try again.</p>{% endif %}
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <div class="form-field">
+                <label for="id_username">Username</label>
+                <input class="form-control" type="text" name="username" id="id_username" autocomplete="username" required autofocus>
+            </div>
+            <div class="form-field">
+                <label for="id_password">Password</label>
+                <input class="form-control" type="password" name="password" id="id_password" autocomplete="current-password" required>
+            </div>
+            <input type="hidden" name="next" value="{{ next }}">
+            <button class="button auth-submit" type="submit">Sign in <span aria-hidden="true">&rarr;</span></button>
+        </form>
+        <p class="auth-switch">New to Carewell? <a href="{% url 'accounts:register_patient' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create a patient account</a></p>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Find a doctor | Carewell{% endblock %}
+
+{% block content %}
+<section class="directory-heading">
+    <div class="container site-container">
+        <p class="eyebrow">A GOOD PLACE TO START</p>
+        <h1>Find care that feels right.</h1>
+        <p>Search by doctor name or specialty, then explore their profile and availability.</p>
+        <form class="directory-search" action="{% url 'doctors:list' %}" method="get" role="search">
+            <label class="search-name"><span>Doctor or specialty</span><input type="search" name="q" value="{{ query }}" placeholder="Name or specialty" autocomplete="off"></label>
+            <label class="search-specialty"><span>Specialty</span>
+                <select name="specialization" class="form-select" onchange="this.form.submit()">
+                    <option value="">All specialties</option>
+                    {% for specialization in specializations %}
+                        <option value="{{ specialization.pk }}"{% if selected_specialization == specialization.pk|stringformat:'s' %} selected{% endif %}>{{ specialization.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button class="button" type="submit">Search <span aria-hidden="true">&rarr;</span></button>
+        </form>
+    </div>
+</section>
+<section class="directory-results">
+    <div class="container site-container">
+        <div class="results-header">
+            <h2>Doctors</h2>
+            <div class="d-flex align-items-center gap-3">
+                <span>{{ doctors|length }} result{{ doctors|length|pluralize }}</span>
+            </div>
+        </div>
+        {% if doctors %}
+            <div class="doctor-grid">
+                {% for doctor in doctors %}
+                    <article class="doctor-card">
+                        <div class="doctor-monogram" aria-hidden="true">{{ doctor.user.first_name|first }}{{ doctor.user.last_name|first }}</div>
+                        <p class="doctor-specialty">{{ doctor.specialization.name }}</p>
+                        <h3><a href="{% url 'doctors:detail' doctor.pk %}">Dr. {{ doctor.user.get_full_name|default:doctor.user.username }}</a></h3>
+                        <p class="doctor-summary">{{ doctor.bio|default:'Profile details coming soon.'|truncatewords:24 }}</p>
+                        <div class="doctor-meta"><span>{{ doctor.years_experience }} years experience</span><span>${{ doctor.consultation_fee }} consultation</span></div>
+                        <a class="doctor-card-link" href="{% url 'doctors:detail' doctor.pk %}">View availability &amp; book <span aria-hidden="true">&rarr;</span></a>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state"><span class="empty-mark" aria-hidden="true">+</span>
+                {% if has_approved_doctors %}
+                    <h3>No matching doctors.</h3><p>Try a different name or clear the specialty filter.</p>
+                {% else %}
+                    <h3>No doctors listed yet.</h3><p>Clinicians appear here after they complete a profile and an admin approves it.</p><a class="text-link" href="{% url 'accounts:register_doctor' %}">Register as a clinician <span aria-hidden="true">&rarr;</span></a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

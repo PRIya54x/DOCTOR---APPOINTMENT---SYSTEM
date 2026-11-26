@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Request appointment | Carewell{% endblock %}
+
+{% block content %}
+<section class="booking-section">
+    <div class="container site-container booking-layout">
+        <div class="booking-title"><a class="back-link" href="{% url 'doctors:detail' slot.doctor.pk %}">&larr; Back to doctor</a><p class="eyebrow">APPOINTMENT BOOKING</p><h1>Confirm your visit.</h1><p>Review the selected time and confirm to book. Your appointment will be confirmed immediately.</p></div>
+        <div class="booking-panel">
+            <div class="booking-doctor"><div class="doctor-monogram" aria-hidden="true">{{ slot.doctor.user.first_name|first }}{{ slot.doctor.user.last_name|first }}</div><div><p class="doctor-specialty">{{ slot.doctor.specialization.name }}</p><h2>Dr. {{ slot.doctor.user.get_full_name|default:slot.doctor.user.username }}</h2></div></div>
+            <div class="booking-time"><span>{{ slot.start_at|date:'l, F j, Y' }}</span><strong>{{ slot.start_at|date:'g:i A' }}–{{ slot.end_at|date:'g:i A' }}</strong></div>
+            <p class="booking-fee">Consultation fee <strong>${{ slot.doctor.consultation_fee }}</strong></p>
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+                <div class="form-field"><label for="{{ form.reason.id_for_label }}">{{ form.reason.label }}</label>{{ form.reason }}{% for error in form.reason.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}</div>
+                <button class="button auth-submit" type="submit">Confirm appointment <span aria-hidden="true">&rarr;</span></button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

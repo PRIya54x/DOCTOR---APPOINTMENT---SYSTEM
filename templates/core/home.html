@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Carewell | Find care that fits your life{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container site-container hero-grid">
+        <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> YOUR HEALTH, ON YOUR TERMS</p>
+            <h1>Good care begins with a <em>simple</em> next step.</h1>
+            <p class="hero-description">Find the right doctor, choose a time that works, and keep your appointments in one calm, clear place.</p>
+            <form class="hero-search" action="{% url 'doctors:list' %}" method="get" role="search">
+                <label class="visually-hidden" for="home-doctor-search">Doctor name or specialty</label>
+                <input id="home-doctor-search" type="search" name="q" placeholder="Doctor name or specialty" autocomplete="off">
+                <button type="submit" aria-label="Search doctors">Search <span aria-hidden="true">&rarr;</span></button>
+            </form>
+            <div class="hero-actions">
+                <a class="button" href="{% url 'doctors:list' %}">Browse doctors <span aria-hidden="true">&rarr;</span></a>
+                <a class="text-link" href="#how-it-works">See how it works <span aria-hidden="true">&darr;</span></a>
+            </div>
+            <div class="hero-note"><span class="note-mark" aria-hidden="true">&#10003;</span><span>Appointments arranged around your day.</span></div>
+        </div>
+
+        <div class="hero-aside" aria-label="A clearer path to care">
+            <div class="aside-heading"><span>CARE, MADE CLEAR</span><span class="aside-dot" aria-hidden="true"></span></div>
+            <div class="care-path">
+                <div class="path-step">
+                    <span class="step-number">01</span>
+                    <div><h2>Find your specialist</h2><p>Explore care by the kind of support you need.</p></div>
+                </div>
+                <div class="path-rule" aria-hidden="true"></div>
+                <div class="path-step">
+                    <span class="step-number">02</span>
+                    <div><h2>Choose a time</h2><p>See available appointments and pick what suits you.</p></div>
+                </div>
+                <div class="path-rule" aria-hidden="true"></div>
+                <div class="path-step">
+                    <span class="step-number">03</span>
+                    <div><h2>Feel in control</h2><p>Keep track of your visits and manage plans easily.</p></div>
+                </div>
+            </div>
+            <div class="aside-caption"><span class="caption-cross" aria-hidden="true">+</span> A more considered way to book care.</div>
+        </div>
+    </div>
+</section>
+
+<section class="care-section" id="care">
+    <div class="container site-container">
+        <div class="section-heading">
+            <div><p class="eyebrow">A PLACE TO BEGIN</p><h2>Care for every part of you.</h2></div>
+            <p>Start with a specialty. Your care journey can be simple from here.</p>
+        </div>
+        <div class="specialty-grid">
+            {% for specialization in specializations %}
+                <a class="specialty-item" href="{% url 'doctors:list' %}?specialization={{ specialization.pk }}">
+                    <span class="specialty-index">{{ forloop.counter|stringformat:'02d' }}</span>
+                    <span class="specialty-name">{{ specialization.name }}</span>
+                    <span class="specialty-arrow" aria-hidden="true">&nearr;</span>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="steps-section" id="how-it-works">
+    <div class="container site-container steps-content">
+        <p class="eyebrow">LESS BACK-AND-FORTH, MORE peace OF MIND</p>
+        <h2>From searching to scheduled,<br>without the extra steps.</h2>
+        <p>Carewell brings doctor discovery and appointment planning together, so you can focus on what matters: feeling well.</p>
+        <a class="text-link" href="#patient-access">Start with your care <span aria-hidden="true">&rarr;</span></a>
+    </div>
+</section>
+
+<section class="access-section" id="patient-access">
+    <div class="container site-container access-inner">
+        <div><p class="eyebrow">YOUR NEXT STEP</p><h2>Care starts when you're ready.</h2></div>
+        <div class="access-actions">
+            <a class="button button-light" href="{% url 'accounts:register_patient' %}">Create patient account <span aria-hidden="true">&rarr;</span></a>
+            <a class="access-sign-in" href="{% url 'accounts:login' %}">Already registered? Sign in</a>
+        </div>
+    </div>
+</section>
+
+<section class="clinician-section" id="for-clinicians">
+    <div class="container site-container clinician-inner">
+        <p class="eyebrow">FOR CLINICIANS</p>
+        <h2>Make room for better care.</h2>
+        <p>Manage your availability and appointments in one place.</p>
+        <a class="text-link" href="{% url 'accounts:register_doctor' %}">Join as a clinician <span aria-hidden="true">&rarr;</span></a>
+    </div>
+</section>
+{% endblock %}

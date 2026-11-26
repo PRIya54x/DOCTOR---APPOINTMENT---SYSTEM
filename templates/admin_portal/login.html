@@ -1,0 +1,27 @@
+{% extends 'admin_portal/base.html' %}
+
+{% block title %}Admin sign in | Carewell{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-panel">
+        <p class="eyebrow">ADMIN PORTAL</p>
+        <h1>Administrator sign in</h1>
+        <p class="auth-intro">This area is for authorized Carewell administrators.</p>
+        {% if form.errors %}<p class="form-alert" role="alert">Sign-in failed. Check your credentials and administrator access.</p>{% endif %}
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <div class="form-field">
+                <label for="id_username">Username</label>
+                <input class="form-control" type="text" name="username" id="id_username" autocomplete="username" required autofocus>
+            </div>
+            <div class="form-field">
+                <label for="id_password">Password</label>
+                <input class="form-control" type="password" name="password" id="id_password" autocomplete="current-password" required>
+            </div>
+            <input type="hidden" name="next" value="{{ next }}">
+            <button class="button auth-submit" type="submit">Sign in to admin <span aria-hidden="true">&rarr;</span></button>
+        </form>
+    </div>
+</section>
+{% endblock %}

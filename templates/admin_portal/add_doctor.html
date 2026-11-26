@@ -1,0 +1,65 @@
+{% extends 'admin_portal/base.html' %}
+
+{% block title %}Add doctor | Carewell Admin{% endblock %}
+
+{% block content %}
+<section class="management-section">
+    <div class="container site-container management-layout">
+        <div class="management-title">
+            <p class="eyebrow">ADMIN PANEL</p>
+            <h1>Add a doctor</h1>
+            <p>Create a clinician account and profile. Approved doctors are listed for patients to book.</p>
+        </div>
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-7">
+                <form class="management-form" method="post">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="field-error" role="alert">
+                            {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                        </div>
+                    {% endif %}
+                    {% for field in form %}
+                        <div class="form-field{% if field.field.widget.input_type == 'checkbox' %} form-field-checkbox{% endif %}">
+                            {% if field.field.widget.input_type == 'checkbox' %}
+                                <label for="{{ field.id_for_label }}">{{ field }} {{ field.label }}</label>
+                            {% else %}
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                            {% endif %}
+                            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                            {% for error in field.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                        </div>
+                    {% endfor %}
+                    <button class="button" type="submit">Add doctor <span aria-hidden="true">&rarr;</span></button>
+                    <a class="text-link" href="{% url 'admin_portal:dashboard' %}">Back to dashboard <span aria-hidden="true">&rarr;</span></a>
+                </form>
+            </div>
+            <div class="col-lg-5">
+                <div class="card">
+                    <div class="card-body">
+                        <h2 class="h5 mb-3">Manage doctors</h2>
+                        {% if doctors %}
+                            {% for doctor in doctors %}
+                                <div class="border-bottom py-3">
+                                    <strong>Dr. {{ doctor.user.get_full_name|default:doctor.user.username }}</strong>
+                                    <div class="text-muted small">{{ doctor.specialization.name }}</div>
+                                    <div class="d-flex align-items-center gap-2 mt-2">
+                                        <a class="text-link" href="{% url 'admin_portal:doctor_availability' doctor.pk %}">Availability</a>
+                                        <form method="post" action="{% url 'admin_portal:remove_doctor' doctor.pk %}" onsubmit="return confirm('Remove this doctor from the public directory?');">
+                                            {% csrf_token %}
+                                            <button class="btn btn-outline-danger btn-sm" type="submit">Remove</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted mb-0">No active doctors to manage.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Patient requests | Carewell{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container site-container">
+        <div class="dashboard-heading"><div><p class="eyebrow">CLINICIAN WORKSPACE</p><h1>Your appointments</h1><p>Patient bookings are confirmed automatically and appear here.</p></div>{% if profile %}<a class="button" href="{% url 'doctors:slots' %}">Manage availability <span aria-hidden="true">&rarr;</span></a>{% else %}<a class="button" href="{% url 'doctors:profile' %}">Complete profile <span aria-hidden="true">&rarr;</span></a>{% endif %}</div>
+        {% if appointments %}
+            <div class="appointment-list">
+                {% for appointment in appointments %}
+                    <article class="appointment-row">
+                        <div class="appointment-date"><span>{{ appointment.slot.start_at|date:'M' }}</span><strong>{{ appointment.slot.start_at|date:'j' }}</strong><small>{{ appointment.slot.start_at|date:'D' }}</small></div>
+                        <div class="appointment-main"><p class="doctor-specialty">{{ appointment.get_status_display }}</p><h2>{{ appointment.patient.get_full_name|default:appointment.patient.username }}</h2><p>{{ appointment.slot.start_at|date:'l, F j, Y' }} at {{ appointment.slot.start_at|date:'g:i A' }}</p>{% if appointment.reason %}<p class="appointment-reason">{{ appointment.reason|linebreaksbr }}</p>{% endif %}</div>
+                        <div class="appointment-actions"><span class="status-pill status-{{ appointment.status }}">{{ appointment.get_status_display }}</span>{% if appointment.status == 'pending' %}<div class="decision-actions"><form method="post" action="{% url 'appointments:decision' appointment.pk %}">{% csrf_token %}<input type="hidden" name="decision" value="accepted"><button class="button button-small" type="submit">Accept</button></form><form method="post" action="{% url 'appointments:decision' appointment.pk %}">{% csrf_token %}<input type="hidden" name="decision" value="rejected"><button class="reject-button" type="submit">Reject</button></form></div>{% endif %}</div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}<div class="empty-state"><span class="empty-mark" aria-hidden="true">+</span><h3>No appointments yet.</h3><p>New patient bookings will appear here.</p></div>{% endif %}
+    </div>
+</section>
+{% endblock %}

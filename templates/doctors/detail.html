@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Dr. {{ doctor.user.get_full_name|default:doctor.user.username }} | Carewell{% endblock %}
+
+{% block content %}
+<section class="profile-heading">
+    <div class="container site-container">
+        <a class="back-link" href="{% url 'doctors:list' %}">&larr; All doctors</a>
+        <div class="profile-heading-row">
+            <div class="doctor-monogram doctor-monogram-large" aria-hidden="true">{{ doctor.user.first_name|first }}{{ doctor.user.last_name|first }}</div>
+            <div><p class="eyebrow">{{ doctor.specialization.name }}</p><h1>Dr. {{ doctor.user.get_full_name|default:doctor.user.username }}</h1><p class="profile-credentials">{{ doctor.qualifications|default:'Carewell clinician' }}{% if doctor.years_experience %} <span>&middot;</span> {{ doctor.years_experience }} years experience{% endif %}</p></div>
+        </div>
+        <a class="button profile-booking-cta" href="#doctor-availability">Book appointment <span aria-hidden="true">&rarr;</span></a>
+    </div>
+</section>
+<section class="profile-content">
+    <div class="container site-container profile-columns">
+        <div class="profile-bio"><p class="eyebrow">ABOUT</p><h2>A thoughtful approach to your care.</h2><p>{{ doctor.bio|default:'This clinician has not added a biography yet.'|linebreaksbr }}</p>{% if doctor.clinic_address %}<p class="clinic-address"><strong>Practice</strong><br>{{ doctor.clinic_address }}</p>{% endif %}</div>
+        <aside class="availability-panel" id="doctor-availability"><p class="eyebrow">UPCOMING AVAILABILITY</p><h2>Find a time</h2>
+            {% if slots %}
+                <ul class="availability-list">
+                    {% for slot in slots %}<li><span>{{ slot.start_at|date:'D, M j' }}<br><strong>{{ slot.start_at|date:'g:i A' }}–{{ slot.end_at|date:'g:i A' }}</strong></span>{% if user.is_authenticated and user.role == 'patient' %}<a class="slot-book-link" href="{% url 'appointments:book' slot.pk %}">Book this time</a>{% elif not user.is_authenticated %}<a class="slot-book-link" href="{% url 'accounts:login' %}?next={% url 'appointments:book' slot.pk %}">Sign in to book</a>{% endif %}</li>{% endfor %}
+                </ul>
+            {% else %}
+                <p class="availability-empty">This doctor has not listed any upcoming appointment times yet. Please check back soon or browse another doctor.</p>
+                <a class="text-link" href="{% url 'doctors:list' %}">Browse other doctors <span aria-hidden="true">&rarr;</span></a>
+            {% endif %}
+            <p class="fee-note">Consultation fee <strong>${{ doctor.consultation_fee }}</strong></p>
+        </aside>
+    </div>
+</section>
+{% endblock %}

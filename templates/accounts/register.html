@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Create {{ role_label|lower }} account | Carewell{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-panel auth-panel-wide">
+        <p class="eyebrow">JOIN CAREWELL / {{ role_label|upper }}</p>
+        <h1>Create your account.</h1>
+        <p class="auth-intro">A few details now will make your next step in care easier.</p>
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+            {% if form.non_field_errors %}<div class="form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="auth-fields-grid">
+                {% for field in form %}
+                    <div class="form-field{% if field.name == 'password1' or field.name == 'password2' %} field-span{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<div class="field-help">{{ field.help_text|safe }}</div>{% endif %}
+                        {% for error in field.errors %}<div class="field-error" role="alert">{{ error }}</div>{% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+            <button class="button auth-submit" type="submit">Create account <span aria-hidden="true">&rarr;</span></button>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in</a></p>
+    </div>
+</section>
+{% endblock %}

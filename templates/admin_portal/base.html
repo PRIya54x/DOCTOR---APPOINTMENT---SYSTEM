@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Carewell Admin{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    <link rel="stylesheet" href="{% static 'css/care.css' %}">
+    <link rel="stylesheet" href="{% static 'css/appointments.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg" aria-label="Admin navigation">
+            <div class="container site-container">
+                <a class="navbar-brand brand-mark" href="{% url 'admin_portal:dashboard' %}">
+                    <span class="brand-symbol" aria-hidden="true">+</span>carewell <span class="ms-2">ADMIN</span>
+                </a>
+                <div class="nav-actions d-flex align-items-center gap-3">
+                    <a class="sign-in-link" href="{% url 'admin_portal:dashboard' %}">Appointments</a>
+                    <a class="sign-in-link" href="{% url 'admin_portal:add_doctor' %}">Add doctor</a>
+                    <a class="sign-in-link" href="{% url 'admin_portal:dashboard' %}#doctor-management">Doctors</a>
+                    <a class="sign-in-link" href="{% url 'core:home' %}">Public site</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <main>
+        {% if messages %}
+            <div class="container site-container message-list" role="status">
+                {% for message in messages %}<p class="site-message">{{ message }}</p>{% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
